@@ -1,0 +1,38 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  MyBucket:
+    Type: 'AWS::S3::Bucket'
+    Properties:
+      BucketName: 'my-test-bucket'
+
+  FirehoseRole:
+    Type: 'AWS::IAM::Role'
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: firehose.amazonaws.com
+            Action: sts:AssumeRole
+
+  MyFirehoseStream:
+    Type: 'AWS::KinesisFirehose::DeliveryStream'
+    Properties:
+      DeliveryStreamName: 'my-test-stream'
+      DeliveryStreamType: 'DirectPut'
+      S3DestinationConfiguration:
+        BucketARN: !GetAtt MyBucket.Arn
+        RoleARN: !GetAtt FirehoseRole.Arn
+        Prefix: 'data/'
+
+Outputs:
+  BucketName:
+    Value: !Ref MyBucket
+    Export:
+      Name: BucketName
+
+  FirehoseStreamName:
+    Value: !Ref MyFirehoseStream
+    Export:
+      Name: FirehoseStreamName
